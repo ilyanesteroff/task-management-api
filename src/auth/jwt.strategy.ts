@@ -23,6 +23,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: any) {
     const user = await this.usersRepository.findOne({
       where: { id: payload.sub },
+      select: ['password', 'email', 'name', 'id'],
     });
 
     if (!user) throw new UnauthorizedException('User not found');

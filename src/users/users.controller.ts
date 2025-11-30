@@ -1,6 +1,5 @@
 import {
   Req,
-  Res,
   Put,
   Get,
   Post,
@@ -11,10 +10,9 @@ import {
   Controller,
   ParseIntPipe,
 } from '@nestjs/common';
-import type { Response, Request } from 'express';
+import type { Request } from 'express';
 import { UpdateUserDto } from 'src/users/dto/update-user.dto';
 import { CreateUserDto } from 'src/users/dto/create-user.dto';
-import { LoginUserDto } from 'src/users/dto/login-user.dto';
 import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
 import { UsersService } from 'src/users/users.service';
 import { AuthService } from 'src/auth/auth.service';
@@ -32,24 +30,6 @@ export class UsersController {
   async create(@Body() body: CreateUserDto): Promise<Omit<User, 'password'>> {
     const hashedPassword = await this.authService.hashPassword(body.password);
     return this.usersService.create({ ...body, password: hashedPassword });
-  }
-
-  @Post('login')
-  async login(@Res() res: Response, @Body() body: LoginUserDto) {
-    const user = await this.authService.validateUser(body.email, body.password);
-
-    if (!user) return { message: 'Invalid credentials' };
-
-    const accessToken = await this.authService.login(user);
-
-    res.cookie('access_token', accessToken, {
-      secure: true,
-      httpOnly: true,
-      sameSite: 'none',
-      maxAge: 1000 * 60 * 60,
-    });
-
-    return res.send({ success: true, accessToken });
   }
 
   @Get()
